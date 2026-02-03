@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Mini Game Unlock Zat</title>
+<style>
+body{
+  margin:0;
+  background:radial-gradient(circle,#0b0c10,#000);
+  font-family:Segoe UI,sans-serif;
+  color:#eee;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.panel{
+  width:820px;
+  background:rgba(12,12,18,0.96);
+  padding:30px;
+  border-radius:22px;
+  box-shadow:0 0 60px rgba(0,0,0,0.9);
+  text-align:center;
+}
+h2{letter-spacing:3px;}
+
+.petunjuk{
+  background:#111;
+  padding:15px;
+  border-left:4px solid #2ecc71;
+  margin:20px 0;
+  font-size:14px;
+}
+
+.simbol{
+  display:flex;
+  justify-content:center;
+  gap:22px;
+  flex-wrap:wrap;
+  margin-top:25px;
+}
+
+.btn{
+  width:90px;
+  height:90px;
+  border:2px solid #555;
+  border-radius:18px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:36px;
+  cursor:pointer;
+  background:#0e0e14;
+  transition:.3s;
+}
+.btn:hover{transform:scale(1.1);}
+.pilih{
+  background:#1f6f43;
+  border-color:#2ecc71;
+}
+.salah{
+  box-shadow:0 0 30px red;
+}
+
+#hasil{
+  margin-top:25px;
+  min-height:70px;
+  font-size:16px;
+}
+
+#lanjut{
+  display:none;
+  margin-top:20px;
+  padding:14px 26px;
+  background:#2ecc71;
+  color:#000;
+  border:none;
+  border-radius:14px;
+  font-size:16px;
+  cursor:pointer;
+}
+
+#fotoZat{
+  display:none;
+  margin-top:30px;
+}
+#fotoZat img{
+  width:240px;
+  border-radius:16px;
+  box-shadow:0 0 30px rgba(0,0,0,0.9);
+  cursor:zoom-in;
+}
+
+/* OVERLAY ZOOM */
+#overlay{
+  display:none;
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  background:rgba(0,0,0,0.9);
+  justify-content:center;
+  align-items:center;
+  z-index:999;
+}
+#overlay img{
+  max-width:85%;
+  max-height:85%;
+  border-radius:18px;
+  box-shadow:0 0 40px #000;
+}
+#close{
+  position:absolute;
+  top:25px;
+  right:30px;
+  font-size:30px;
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="panel">
+<h2>AKSES PANEL LABORATORIUM</h2>
+
+<div class="petunjuk">
+<b>CATATAN LAB:</b><br>
+Urutan reaksi tidak ditentukan oleh warna,<br>
+melainkan oleh <b>perubahan bentuk alami</b>.
+</div>
+
+<div class="simbol" id="simbol"></div>
+
+<div id="hasil"></div>
+
+<button id="lanjut">LIHAT HASIL ZAT</button>
+
+<div id="fotoZat">
+  <h3>🧪 ZAT FORENSIK DITEMUKAN</h3>
+  <!-- GANTI GAMBAR DI SINI -->
+  <img id="thumb" src="3 ZAT.png">
+</div>
+</div>
+
+<!-- OVERLAY -->
+<div id="overlay">
+  <div id="close">✖</div>
+  <img id="zoom">
+</div>
+
+<script>
+const data=[
+ {ikon:"🌧️",kode:"hujan"},
+ {ikon:"💧",kode:"air"},
+ {ikon:"💨",kode:"asap"},
+ {ikon:"🔥",kode:"jebak"},
+ {ikon:"⚡",kode:"jebak"}
+];
+
+// acak simbol
+data.sort(()=>Math.random()-0.5);
+
+const simbol=document.getElementById("simbol");
+data.forEach(d=>{
+  const div=document.createElement("div");
+  div.className="btn";
+  div.innerHTML=d.ikon;
+  div.dataset.kode=d.kode;
+  simbol.appendChild(div);
+});
+
+let input=[];
+const hasil=document.getElementById("hasil");
+const lanjut=document.getElementById("lanjut");
+const foto=document.getElementById("fotoZat");
+
+document.querySelectorAll(".btn").forEach(b=>{
+  b.onclick=()=>{
+    if(input.length<3 && !b.classList.contains("pilih")){
+      b.classList.add("pilih");
+      input.push(b.dataset.kode);
+    }
+    if(input.length===3) cek();
+  };
+});
+
+function cek(){
+  const benar=["hujan","air","asap"];
+  if(JSON.stringify(input)===JSON.stringify(benar)){
+    hasil.innerHTML="✅ Panel terbuka. Sampel tersedia.";
+    lanjut.style.display="inline-block";
+  }else{
+    hasil.innerHTML="❌ Urutan salah. Sistem reset.";
+    document.querySelector(".panel").classList.add("salah");
+    setTimeout(reset,1500);
+  }
+}
+
+function reset(){
+  input=[];
+  document.querySelectorAll(".btn").forEach(b=>b.classList.remove("pilih"));
+  document.querySelector(".panel").classList.remove("salah");
+  hasil.innerHTML="";
+}
+
+lanjut.onclick=()=>{
+  foto.style.display="block";
+  lanjut.style.display="none";
+};
+
+/* ZOOM FOTO */
+const overlay=document.getElementById("overlay");
+const zoom=document.getElementById("zoom");
+const thumb=document.getElementById("thumb");
+
+thumb.onclick=()=>{
+  zoom.src=thumb.src;
+  overlay.style.display="flex";
+};
+
+document.getElementById("close").onclick=()=>{
+  overlay.style.display="none";
+};
+overlay.onclick=(e)=>{
+  if(e.target===overlay) overlay.style.display="none";
+};
+</script>
+
+</body>
+</html>
